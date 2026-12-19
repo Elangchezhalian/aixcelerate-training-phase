@@ -6,9 +6,9 @@ class lib:
     def borrow_book(self):
         if self.__avail_cpy > 0:
             self.__avail_cpy -=1
-            print(f"You have Borrowed {self.__book_name}")
+            print(f"You have Borrowed {self.__book_name}........")
         else:
-            print(f"Sorry, {self.__book_name} is currently out of stock!!")
+            print(f"Sorry, {self.__book_name} is currently out of stock............")
     def return_book(self):
         self.__avail_cpy +=1
         print(f"Thank You for returning {self.__book_name}......")
@@ -30,7 +30,7 @@ while True:
         b1.return_book()
         print("Available copies:", b1.get_avail_cpy())
     elif choice == "3":
-        print("Exiting Library System. Goodbye!")
+        print("Exiting Library System.........")
         break
     else:
         print("Invalid choice! Please enter 1, 2, or 3.")

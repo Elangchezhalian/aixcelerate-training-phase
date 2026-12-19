@@ -4,7 +4,6 @@ class Employee:
         self.basic_salary = basic_salary
     def calc_salary(self):
         pass
-
 class Dev(Employee):
     def calc_salary(self):
         total = self.basic_salary + (self.basic_salary * 0.20)  # 20% bonus
