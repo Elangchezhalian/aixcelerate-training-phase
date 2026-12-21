@@ -1,0 +1,27 @@
+from datetime import date
+filename = "Diary2.txt"
+while True:
+    print("\n1. Write a new entry")
+    print("2. View all entries")
+    print("3. Exit")
+    choice = input("Choose Action: ")
+    if choice == "1":
+        content = input("Content: ")
+        with open(filename, "a") as file:
+            file.write(f"{date.today()} {content}\n")
+            print("Entry saved................")
+    elif choice == "2":
+        try:
+            with open(filename, "r") as file:
+                data = file.read()
+            if not data.strip():
+                print("No entries yet.")
+            else:
+                print(data, end="")
+        except FileNotFoundError:
+            print("No entries....................")
+    elif choice == "3":
+        print("Exit")
+        break
+    else:
+        print("Invalid choice....................") 
