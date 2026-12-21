@@ -3,7 +3,8 @@ filename = "Diary2.txt"
 while True:
     print("\n1. Write a new entry")
     print("2. View all entries")
-    print("3. Exit")
+    print("3. Remove specific date")
+    print("4. Exit")
     choice = input("Choose Action: ")
     if choice == "1":
         content = input("Content: ")
@@ -21,6 +22,20 @@ while True:
         except FileNotFoundError:
             print("No entries....................")
     elif choice == "3":
+        day = input("\nEnter date in the Format yyyy-mm-dd(or)Content: ")
+        try:
+            with open(filename, "r") as file:
+                lines = file.readlines()
+                removed = False
+            with open(filename, "w") as file:
+                for line in lines:
+                    if day not in line:
+                        file.write(line)
+                    else:
+                        removed = True
+        except FileNotFoundError:
+            print("No file found")
+    elif choice == "4":
         print("Exit")
         break
     else:
