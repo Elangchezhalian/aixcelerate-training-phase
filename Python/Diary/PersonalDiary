@@ -1,57 +1,136 @@
 from datetime import date
-filename = "Diary2.txt"
-while True:
-    print("\n1. Write a new entry")
-    print("2. View all entries")
-    print("3. Remove specific entry")
-    print("4. Modify Entry")
-    print("5. Exit")
-    choice = input("Choose Action: ")
-    if choice == "1":
-        content = input("Content: ")
-        with open(filename, "a") as file:
-            file.write(f"{date.today()} {content}\n")
-            print("Entry saved................")
-    elif choice == "2":
-        try:
-            with open(filename, "r") as file:
-                data = file.read()
-            if not data.strip():
-                print("No entries yet.")
-            else:
-                print(data, end="")
-        except FileNotFoundError:
-            print("No entries....................")
-    elif choice == "3":
-        day = input("\nEnter date in the Format yyyy-mm-dd(or)Content: ")
-        try:
-            with open(filename, "r") as file:
-                liner = file.readlines()
-            with open(filename, "w") as file:
-                for line in liner:
-                    if day not in line:
-                        file.write(line)
-                    else:
-                        continue   
-        except FileNotFoundError:
-            print("No file found")
-    elif choice == "4":
-        mod = input("\nEnter date in the Format yyyy-mm-dd(or)Content: ")
-        try:
-            with open(filename, "r") as file:
-                linem = file.readlines()
-            with open(filename, "w") as file:
-                for line in linem:
-                    if mod in line :
-                        content = input("New Content: ")
-                        file.write(f"{date.today()} {content}\n")
-                        print("Entry Modified...........")
-                    else:
-                        file.write(line)
-        except FileNotFoundError:
-            print("File not found.")
-    elif choice == "5":
-        print("Exit")
+filename = r"C:\Users\lenov\OneDrive\Desktop\aixcelerate-training-phase\Python\Diary\Diary2.txt"
+csize = 1024
+tsize = 50
+Happy = 0
+Sad = 0
+Bored = 0
+i = 1               
+a = 0
+while i <= 3:
+    passw = int(input("Enter your Password: "))
+    if passw == 1234:
+        print("Correct Password........")
+        print("REMEMBER -- MAX SIZE PER PAGE 1KB")
         break
     else:
-        print("Invalid choice....................") 
+        print("Wrong Password, Try again........")
+        i += 1
+if i > 3:
+    print("Too many attempts. Don't Steal others diary.......")
+else:
+    while True:
+        print("\n1. Write a new entry")
+        print("2. View all entries")
+        print("3. Remove specific entry")
+        print("4. Modify Entry")
+        print("5. Find word/Line")
+        print("6. Check The Mood over the past few days\n7. EXIT")
+        choice = input("Choose Action: ")
+        if choice == "1":
+            title = input("Enter The Title: ")[:tsize]
+            mood = input("Enter your MOOD: ")
+            print("END - To terminate the Content page")
+            lines = []
+            while True:
+                line = input()
+                if line == "END":
+                    break
+                lines.append(line)
+            content = "\n".join(lines)
+            content = content[:csize]
+            with open(filename, "a") as file:
+                file.write(f"[{date.today()}] - {title} - {mood} -\n")
+                file.write(content + "\n")
+            print("Entry saved........")
+        elif choice == "2":
+            try:
+                with open(filename, "r") as file:
+                    data = file.read()
+                if data.strip():
+                    print(data)
+                else:
+                    print("No entries yet.")
+            except FileNotFoundError:
+                print("No entries found.")
+        elif choice == "3":
+            day = input("Enter date/title to delete: ")
+            try:
+                with open(filename, "r") as file:
+                    lines = file.readlines()
+                newdata = []
+                skip = False
+                for line in lines:
+                    if line.startswith("["):
+                        skip = day.lower() in line.lower()
+                    if not skip:
+                        newdata.append(line)
+                with open(filename, "w") as file:
+                    file.write("".join(newdata))
+                print("Entry deleted (if found).")
+            except FileNotFoundError:
+                print("No file found.")
+        elif choice == "4":
+            mod = input("Enter date/title to modify: ")
+            try:
+                with open(filename, "r") as file:
+                    entries = file.readlines()
+
+                newdata = []
+                found = False
+                skip = False
+
+                for line in entries:
+                    if line.startswith("["):
+                        skip = mod.lower() in line.lower()
+                        if skip:
+                            found = True            
+                            newdata.append(line)
+                            print("Enter new content. Type END to finish.")
+                            newlines = []
+                            while True:
+                                text = input()
+                                if text == "END":
+                                    break
+                                newlines.append(text)
+                            content = "\n".join(newlines)[:csize]
+                            newdata.append(content + "\n")
+                        else:
+                            newdata.append(line)
+                    elif not skip:
+                        newdata.append(line)
+
+                with open(filename, "w") as file:
+                    file.writelines(newdata)
+
+                if found:
+                    print("Entry Modified........")
+                else:
+                    print("Entry not found.")
+            except FileNotFoundError:
+                print("File not found.")
+        elif choice == "5":
+            word = input("Enter word/date/title to search: ")
+            try:
+                with open(filename, "r") as file:
+                    lines = file.readlines()
+                found = False
+                for line in lines:
+                    if word.lower() in line.lower():
+                        print(line, end="")
+                        found = True
+                if not found:
+                    print("Entry not found.")
+            except FileNotFoundError:
+                print("No file found.")
+        elif choice == "6":
+                target_words = ["Happy", "Sad", "Bored"]
+                with open(r"C:\Users\lenov\OneDrive\Desktop\aixcelerate-training-phase\Python\Diary\Diary2.txt", "r") as file:
+                    words = file.read().split()
+                for word in target_words:
+                    print(f"{word}: {words.count(word)}")
+        elif choice == "7":
+            print("Exit")
+            break
+        else:
+            print("Invalid choice........")
