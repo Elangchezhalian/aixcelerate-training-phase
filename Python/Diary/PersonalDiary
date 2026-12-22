@@ -10,7 +10,7 @@ a = 0
 while i <= 3:
     passw = int(input("Enter your Password: "))
     if passw == 1234:
-        print("Correct Password........")
+        print("Correct Password.........")
         print("REMEMBER -- MAX SIZE PER PAGE 1KB")
         break
     else:
