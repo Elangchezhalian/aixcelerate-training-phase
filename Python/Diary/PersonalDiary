@@ -1,12 +1,9 @@
+import base64
 from datetime import date
 filename = r"C:\Users\lenov\OneDrive\Desktop\aixcelerate-training-phase\Python\Diary\Diary2.txt"
 csize = 1024
 tsize = 50
-Happy = 0
-Sad = 0
-Bored = 0
-i = 1               
-a = 0
+i = 1
 while i <= 3:
     passw = int(input("Enter your Password: "))
     if passw == 1234:
@@ -25,7 +22,7 @@ else:
         print("3. Remove specific entry")
         print("4. Modify Entry")
         print("5. Find word/Line")
-        print("6. Check The Mood over the past few days\n7. EXIT")
+        print("6. Check The Mood over the past few days\n7. CHECK CONTENT \n8. EXIT")
         choice = input("Choose Action: ")
         if choice == "1":
             title = input("Enter The Title: ")[:tsize]
@@ -37,19 +34,22 @@ else:
                 if line == "END":
                     break
                 lines.append(line)
-            content = "\n".join(lines)
-            content = content[:csize]
+            content = "\n".join(lines)[:csize]
+            encoded_content = base64.b64encode(content.encode("utf-8")).decode("utf-8")
             with open(filename, "a") as file:
                 file.write(f"[{date.today()}] - {title} - {mood} -\n")
-                file.write(content + "\n")
+                file.write(encoded_content + "\n")
             print("Entry saved........")
         elif choice == "2":
             try:
                 with open(filename, "r") as file:
-                    data = file.read()
-                if data.strip():
-                    print(data)
-                else:
+                    lines = file.readlines()
+                found = False
+                for line in lines:
+                    if line.startswith("["):
+                        print(line.strip())
+                        found = True
+                if not found:
                     print("No entries yet.")
             except FileNotFoundError:
                 print("No entries found.")
@@ -75,11 +75,9 @@ else:
             try:
                 with open(filename, "r") as file:
                     entries = file.readlines()
-
                 newdata = []
                 found = False
                 skip = False
-
                 for line in entries:
                     if line.startswith("["):
                         skip = mod.lower() in line.lower()
@@ -94,15 +92,14 @@ else:
                                     break
                                 newlines.append(text)
                             content = "\n".join(newlines)[:csize]
-                            newdata.append(content + "\n")
+                            encont = base64.b64encode(content.encode("utf-8")).decode("utf-8")
+                            newdata.append(encont + "\n")
                         else:
                             newdata.append(line)
                     elif not skip:
                         newdata.append(line)
-
                 with open(filename, "w") as file:
                     file.writelines(newdata)
-
                 if found:
                     print("Entry Modified........")
                 else:
@@ -115,21 +112,59 @@ else:
                 with open(filename, "r") as file:
                     lines = file.readlines()
                 found = False
-                for line in lines:
-                    if word.lower() in line.lower():
-                        print(line, end="")
-                        found = True
+                for idx in range(len(lines)):
+                    if lines[idx].startswith("["):
+                        header = lines[idx].strip()
+                        decoded_content = base64.b64decode(lines[idx + 1].strip().encode("utf-8")).decode("utf-8")
+                        if word.lower() in header.lower() or word.lower() in decoded_content.lower():
+                            print(header)
+                            print(decoded_content)
+                            found = True
                 if not found:
                     print("Entry not found.")
             except FileNotFoundError:
                 print("No file found.")
         elif choice == "6":
-                target_words = ["Happy", "Sad", "Bored"]
-                with open(r"C:\Users\lenov\OneDrive\Desktop\aixcelerate-training-phase\Python\Diary\Diary2.txt", "r") as file:
-                    words = file.read().split()
-                for word in target_words:
-                    print(f"{word}: {words.count(word)}")
+            target_words = ["Happy", "Sad", "Bored"]
+            with open(filename, "r") as file:
+                words = []
+                for line in file:
+                    if line.startswith("["):
+                        words.extend(line.split())
+            for word in target_words:
+                print(f"{word}: {words.count(word)}")
         elif choice == "7":
+            i = 1
+            while i <= 3:
+                passw = int(input("Enter your Password: "))
+                if passw == 1234:
+                    print("Correct Password.........")
+                    target = input("Enter date/title to read: ")
+                    try:
+                        with open(filename, "r") as file:
+                            lines = file.readlines()
+                        found = False
+                        for idx in range(len(lines)):
+                            if lines[idx].startswith("[") and target.lower() in lines[idx].lower():
+                                print(lines[idx].strip())
+                                if idx + 1 < len(lines) and not lines[idx + 1].startswith("["):
+                                    decoded_content = base64.b64decode(lines[idx + 1].strip().encode("utf-8")).decode("utf-8")
+                                    print(decoded_content)
+                                else:
+                                    print("(No content saved)")
+                                found = True
+                        if not found:
+                            print("Entry not found.")
+                    except FileNotFoundError:
+                        print("No file found.")
+                    break
+                else:
+                    print("Wrong Password, Try again........")
+                    i += 1
+            if i > 3:
+                print("Too many attempts. Don't Steal others diary.......")
+
+        elif choice == "8":
             print("Exit")
             break
         else:
